@@ -1,0 +1,34 @@
+[Unit]
+Description=MAX HomeOS MQTT agent for %i
+Wants=network-online.target
+After=network-online.target
+StartLimitIntervalSec=2min
+StartLimitBurst=7
+
+[Service]
+Type=exec
+User=%i
+ExecStart=/usr/bin/python3 -B @MAX_HOMEOS_LIBDIR@/agent/main.py
+Restart=on-failure
+RestartSec=3s
+RestartSteps=4
+RestartMaxDelaySec=60s
+RestartPreventExitStatus=2
+TimeoutStopSec=12s
+UMask=0077
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectSystem=strict
+ProtectHome=read-only
+ProtectKernelTunables=yes
+ProtectClock=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+LockPersonality=yes
+LogRateLimitIntervalSec=30s
+LogRateLimitBurst=20
+
+[Install]
+WantedBy=multi-user.target

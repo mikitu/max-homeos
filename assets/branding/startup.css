@@ -1,0 +1,32 @@
+html:has(> #max-homeos-startup) { overflow: hidden !important; }
+html:has(> #max-homeos-startup:not([data-fading])), body:has(> #max-homeos-startup:not([data-fading])) {
+  background: #000000 !important;
+}
+#max-homeos-startup {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  z-index: 2147483647 !important;
+  display: grid !important;
+  place-items: center !important;
+  background: #000000 !important;
+  opacity: 1;
+  touch-action: none;
+}
+#max-homeos-startup > img {
+  display: block !important;
+  width: 60vw !important;
+  max-height: 100vh !important;
+  height: auto !important;
+  object-fit: contain !important;
+}
+
+/* Keep Home Assistant's initial route snapshots from covering the splash. */
+html:has(> #max-homeos-startup:not([data-fading])) {
+  view-transition-name: none !important;
+}
+
+html:has(> #max-homeos-startup:not([data-fading]))::view-transition {
+  display: none !important;
+}

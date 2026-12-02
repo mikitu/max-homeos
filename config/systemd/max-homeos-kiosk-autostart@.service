@@ -1,0 +1,22 @@
+[Unit]
+Description=MAX HomeOS graphical kiosk for %i
+Wants=systemd-logind.service
+After=systemd-logind.service systemd-user-sessions.service getty@tty1.service
+Requires=systemd-user-sessions.service
+StartLimitIntervalSec=3min
+StartLimitBurst=8
+
+[Service]
+Type=exec
+ExecStart=@MAX_HOMEOS_LIBDIR@/scripts/kiosk/boot.sh %i
+Restart=always
+RestartSec=3s
+RestartSteps=4
+RestartMaxDelaySec=45s
+KillMode=mixed
+TimeoutStopSec=35s
+LogRateLimitIntervalSec=30s
+LogRateLimitBurst=30
+
+[Install]
+WantedBy=graphical.target

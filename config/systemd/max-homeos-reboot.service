@@ -1,0 +1,6 @@
+[Unit]
+Description=MAX HomeOS explicitly enabled system reboot
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/systemctl --no-block reboot

@@ -1,0 +1,20 @@
+[mqtt]
+host = ""                       # Confirm the existing broker address before filling this in.
+port = 8883
+tls = true                      # Set false only for an approved plain MQTT listener.
+# ca_file = "/path/to/ca.pem"
+# username = "dedicated-mqtt-account"
+# password_file = "~/.config/max-homeos/mqtt-password"
+topic_prefix = "max-homeos"
+discovery_prefix = "homeassistant"
+
+[polling]
+telemetry_seconds = 30
+display_seconds = 5
+
+[panel]
+display = ":0"
+connector = "auto"            # Or a verified DRM connector from the preflight.
+backlight = "auto"            # Or a verified kernel backlight name.
+wifi_interface = ""             # Empty selects the first interface in /proc/net/wireless.
+allow_reboot = false            # Requires the optional narrowly scoped helper.

@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>MAX HomeOS</title>
+<style>
+:root { font: 18px system-ui, sans-serif; color: #e9f0f7; background: #101822; accent-color: #63dfc5; }
+* { box-sizing: border-box; }
+body { margin: 0 auto; max-width: 1280px; padding: 16px 36px; }
+header, .line { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+header { margin-bottom: 20px; border-bottom: 1px solid #354656; padding-bottom: 20px; }
+h1, h2, p { margin: 0; }
+h1 { font-size: 36px; letter-spacing: -.04em; }
+h2 { font-size: 21px; margin-bottom: 16px; }
+p, small { color: #adc0d1; }
+time { font: 600 30px ui-monospace, monospace; color: #82e8d3; }
+main { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+section { background: #192532; border: 1px solid #354656; border-radius: 16px; padding: 16px; min-width: 0; }
+button, input { font: inherit; }
+button { min-height: 54px; background: #215a56; border: 1px solid #6ecabb; color: #fff; border-radius: 10px; padding: 8px 16px; cursor: pointer; touch-action: manipulation; }
+button:active { background: #367971; }
+input[type=text], input[type=number] { width: 100%; min-height: 50px; padding: 12px; border-radius: 8px; border: 1px solid #64798c; background: #111a24; color: inherit; }
+input[type=range] { width: 100%; height: 42px; margin: 0; }
+input[role=switch] { appearance: none; width: 58px; height: 34px; border: 1px solid #839aab; border-radius: 18px; margin: 5px 0 5px 12px; background: #344857; }
+input[role=switch]::before { content: ''; display: block; width: 24px; height: 24px; margin: 4px; border-radius: 50%; background: #e9f0f7; transition: transform .14s ease; }
+input[role=switch]:checked { background: #21846e; }
+input[role=switch]:checked::before { transform: translateX(24px); }
+:focus-visible { outline: 3px solid #a1f2df; outline-offset: 3px; }
+#touch { touch-action: none; user-select: none; display: grid; place-items: center; min-height: 104px; margin: 12px 0; border: 1px dashed #66899a; border-radius: 12px; background: #12202a; }
+#touch[data-active=true] { background: #224b4b; }
+#scroll { overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; height: 160px; padding-right: 9px; }
+#scroll div { padding: 13px 10px; border-bottom: 1px solid #354656; }
+.touch-status { min-height: 25px; }
+[data-kiosk-control] { user-select: none; }
+#pulse { width: 13px; height: 13px; border-radius: 50%; background: #6ce2c9; flex: none; }
+#pulse.play { animation: pulse var(--pulse-duration, 1.2s) ease-in-out 4; }
+@keyframes pulse { 50% { transform: scale(1.7); opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
+@media (max-width: 700px) { body { padding: 16px; } main { grid-template-columns: 1fr; } }
+</style>
+<header><div><h1>MAX HomeOS</h1><p>Kiosk test dashboard</p></div><time id="clock" aria-label="Local time"></time></header>
+<main>
+  <section>
+    <h2>Controls</h2>
+    <div class="line"><button id="tap" data-kiosk-control>Tap to count</button><output id="count">0 taps</output></div>
+    <label class="line">Test switch<input id="switch" type="checkbox" role="switch"></label>
+    <label for="level" class="line">Test level <output id="level-value" for="level">50%</output></label>
+    <input id="level" type="range" value="50">
+    <label class="line">Show motion indicator<input id="show-indicator" type="checkbox" role="switch" checked></label>
+    <label for="speed" class="line">Animation speed <output id="speed-value" for="speed">100%</output></label>
+    <input id="speed" type="range" value="100" min="50" max="200">
+  </section>
+  <section>
+    <h2>Touch and motion</h2>
+    <div class="line"><button id="animate" data-kiosk-control>Play animation</button><span id="pulse" aria-hidden="true"></span></div>
+    <div id="touch">Hold two fingers here</div>
+    <output id="contacts">0 active · 0 peak</output>
+    <p><small id="touch-status" class="touch-status">Touch response and hold measurements appear here</small></p>
+  </section>
+  <section>
+    <h2>Scroll test</h2>
+    <div id="scroll" data-kiosk-control tabindex="0" aria-label="Scrollable test list"></div>
+    <output id="scroll-position">Scroll position 0%</output>
+  </section>
+  <section>
+    <h2>Text input</h2>
+    <label for="note">Test note</label>
+    <input id="note" type="text" placeholder="Type here" autocomplete="off">
+    <max-homeos-form-test></max-homeos-form-test>
+    <h2 style="margin-top: 12px">System information</h2>
+    <p id="system"></p>
+  </section>
+</main>
+<script>
+'use strict';
+const byId = (id) => document.getElementById(id);
+const tap = byId('tap'), count = byId('count'), toggle = byId('switch');
+const level = byId('level'), value = byId('level-value'), note = byId('note');
+const touch = byId('touch'), contacts = byId('contacts'), scroll = byId('scroll');
+let store;
+try { store = window.localStorage; } catch { /* The controls also work without storage. */ }
+const read = (key, fallback) => {
+  try { return store?.getItem(key) ?? fallback; } catch { return fallback; }
+};
+const save = (key, value) => {
+  try { store?.setItem(key, value); } catch { /* A storage restriction leaves controls usable. */ }
+};
+let taps = Number(read('taps', '0')) || 0;
+const showTaps = () => { count.value = `${taps} taps`; };
+showTaps();
+tap.onclick = () => { taps += 1; save('taps', taps); showTaps(); };
+toggle.checked = read('switch', 'off') === 'on';
+toggle.onchange = () => save('switch', toggle.checked ? 'on' : 'off');
+level.value = read('level', '50');
+const showLevel = () => { value.value = `${level.value}%`; };
+showLevel();
+level.oninput = () => { showLevel(); save('level', level.value); };
+note.value = read('note', '');
+note.oninput = () => save('note', note.value);
+customElements.define('max-homeos-form-test', class extends HTMLElement {
+  connectedCallback() {
+    if (this.shadowRoot) return;
+    this.attachShadow({mode: 'open'}).innerHTML = `
+      <style>
+        div { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+        input { display: block; box-sizing: border-box; width: 100%; min-height: 48px; padding: 8px;
+                border: 1px solid #64798c; border-radius: 8px; background: #111a24; color: inherit; font: inherit; }
+      </style>
+      <div>
+        <label>Test password<input type="password" autocomplete="off" placeholder="Sample only"></label>
+        <label>Test number<input type="number" inputmode="decimal" autocomplete="off" placeholder="Sample only"></label>
+      </div>`;
+  }
+});
+const fingers = new Set();
+let pressAt = 0;
+let latestTouchMs = 0;
+let longestHoldMs = 0;
+const touchStatus = () => {
+  byId('touch-status').textContent = `Touch paint ${Math.round(latestTouchMs)} ms · longest hold ${Math.round(longestHoldMs)} ms`;
+};
+let peak = 0;
+const showContacts = () => {
+  peak = Math.max(peak, fingers.size);
+  contacts.value = `${fingers.size} active · ${peak} peak`;
+  touch.dataset.active = String(fingers.size > 0);
+};
+touch.onpointerdown = (event) => {
+  if (event.pointerType !== 'touch') return;
+  if (fingers.size === 0) pressAt = event.timeStamp;
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    latestTouchMs = performance.now() - event.timeStamp;
+    touchStatus();
+  }));
+  touch.setPointerCapture(event.pointerId);
+  fingers.add(event.pointerId);
+  showContacts();
+};
+const release = (event) => {
+  if (!fingers.delete(event.pointerId)) return;
+  if (fingers.size === 0) {
+    longestHoldMs = Math.max(longestHoldMs, event.timeStamp - pressAt);
+    touchStatus();
+  }
+  showContacts();
+};
+touch.onpointerup = touch.onpointercancel = touch.onlostpointercapture = release;
+const pulse = byId('pulse');
+const indicator = byId('show-indicator');
+const speed = byId('speed');
+indicator.checked = read('showIndicator', 'on') === 'on';
+speed.value = read('speed', '100');
+const updateMotion = () => {
+  pulse.hidden = !indicator.checked;
+  pulse.style.setProperty('--pulse-duration', `${120 / Number(speed.value)}s`);
+  byId('speed-value').value = `${speed.value}%`;
+};
+indicator.onchange = () => { save('showIndicator', indicator.checked ? 'on' : 'off'); updateMotion(); };
+speed.oninput = () => { save('speed', speed.value); updateMotion(); };
+updateMotion();
+byId('animate').onclick = () => {
+  pulse.classList.remove('play');
+  void pulse.offsetWidth;
+  pulse.classList.add('play');
+};
+for (let row = 1; row <= 16; row += 1) {
+  const item = document.createElement('div');
+  item.textContent = `Scroll test row ${row}`;
+  scroll.append(item);
+}
+scroll.onscroll = () => {
+  const percent = Math.round(100 * scroll.scrollTop / (scroll.scrollHeight - scroll.clientHeight));
+  byId('scroll-position').value = `Scroll position ${percent}%`;
+};
+const updateSystem = () => {
+  const version = navigator.userAgent.match(/Chrom(?:e|ium)\/([\d.]+)/)?.[1] ?? 'unknown';
+  byId('system').textContent = `Chromium ${version} · ${innerWidth}×${innerHeight} viewport · ${navigator.hardwareConcurrency} logical CPUs`;
+};
+const formatter = new Intl.DateTimeFormat(undefined, {timeStyle: 'medium'});
+const updateClock = () => { byId('clock').textContent = formatter.format(new Date()); };
+updateClock();
+updateSystem();
+addEventListener('resize', updateSystem);
+setInterval(updateClock, 1000);
+requestAnimationFrame(() => requestAnimationFrame(() => { window.dashboardReadyAt = performance.timeOrigin + performance.now(); }));
+</script>
+</html>
