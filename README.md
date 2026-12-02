@@ -1,3 +1,7 @@
+![MAX HomeOS banner with an illustrated dashboard](assets/branding/banner-max-homeos.png)
+
+*The illustrated dashboard is a design concept.*
+
 <p align="center">
   <img src="assets/branding/logo-max-homeos.png" alt="MAX HomeOS" width="420">
 </p>
