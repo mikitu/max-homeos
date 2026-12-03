@@ -1,12 +1,14 @@
 ![MAX HomeOS banner with an illustrated dashboard](assets/branding/banner-max-homeos.png)
 
-*The illustrated dashboard is a design concept.*
-
-<p align="center">
-  <img src="assets/branding/logo-max-homeos.png" alt="MAX HomeOS" width="420">
-</p>
+<sub>Illustrated dashboard: design concept.</sub>
 
 # MAX HomeOS
+
+![Version](https://img.shields.io/badge/version-v1.0.0--rc.1-orange)
+![Debian](https://img.shields.io/badge/Debian-13-A81D33)
+![Architecture](https://img.shields.io/badge/architecture-x86--64-blue)
+![Home Assistant](https://img.shields.io/badge/Home%20Assistant-compatible-18BCF2)
+[![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 **Give old hardware a new home.**
 
