@@ -3,7 +3,7 @@
 | Component | Verified reference tablet |
 | --- | --- |
 | OS | Debian 13 amd64 with systemd |
-| CPU and GPU | Intel Bay Trail, i915 DRM and Mesa Crocus, accelerated glamor |
+| CPU and GPU | Intel Celeron N2940 (Bay Trail), i915 DRM and Mesa Crocus, accelerated glamor |
 | RAM | 4 GB installed |
 | Panel | Internal eDP, 1280×800 landscape at 60 Hz |
 | Touch | Focaltech FT5926 via libinput |

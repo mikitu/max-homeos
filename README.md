@@ -14,7 +14,7 @@
 
 MAX HomeOS turns a compatible x86 touchscreen tablet into a dedicated Home Assistant panel. It runs as a kiosk on Debian with an authenticated Chromium profile, hardware-accelerated graphics where supported, and a touch keyboard for the configured dashboard.
 
-**Current version:** v1.0.0-rc.1. The original reference tablet is the only validated hardware. The portable packaging changes in this distribution still need a clean-install test.
+**Current version:** v1.0.0-rc.1. The original reference tablet is the only validated hardware. The portable packaging is available for community evaluation. A complete installation on a fresh Debian 13 amd64 system has yet to be verified.
 
 ## Features
 
@@ -54,7 +54,7 @@ These observations include the original device's workload. The systemd target ti
 
 ## Quick start
 
-Use Debian 13 amd64, systemd, a working local console and verified administrative recovery access. A compatible DRM GPU, touchscreen and usable backlight interface are needed for the corresponding features. The tested tablet has 4 GB RAM.
+Use Debian 13 amd64, systemd, a working local console and verified administrative recovery access. A compatible DRM GPU, touchscreen and usable backlight interface are needed for the corresponding features. The tested tablet has an Intel Celeron N2940 and 4 GB RAM. Installation is intended for users comfortable administering Debian. Provide your own Home Assistant installation and dashboard.
 
 ```sh
 ./scripts/install/preflight.sh
@@ -66,6 +66,6 @@ Review the transactions, install the approved packages and test from the local V
 
 ## Known limitations
 
-The reference tablet showed occasional light frames before the startup logo. Hardware video decoding and firmware power restoration are device-dependent. Other devices may need manual hardware selection, touch mapping or rotation. An overnight stability review and a clean installation on the portable distribution remain pending. The project does not ship screenshots of private dashboards.
+The reference tablet showed occasional light frames before the startup logo. Hardware video decoding and firmware power restoration are device-dependent. Other devices may need manual hardware selection, touch mapping or rotation. The 24-hour reference run recorded a Wi-Fi outage requiring manual recovery. A later router restart recovered automatically on the reference tablet. Recovery from the original WPA handshake timeout remains open. Clean-install results from the community are welcome. The project does not ship screenshots of private dashboards.
 
 [Hardware compatibility](docs/hardware.md) · [Security and recovery](docs/security.md) · [Troubleshooting](docs/troubleshooting.md) · [Roadmap](ROADMAP.md) · [RC1 release notes](docs/releases/v1.0.0-rc.1.md)
