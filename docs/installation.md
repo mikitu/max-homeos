@@ -19,6 +19,18 @@ Run `sudo ./scripts/install/kiosk-autostart.sh` from the trusted checkout. Optio
 
 As the desired kiosk account, set `kiosk_user=$(id -un)`. Start the managed kiosk with `sudo systemctl start "max-homeos-kiosk-autostart@$kiosk_user.service"` from an administrative session and confirm authentication, hardware rendering and touch. Test stop and recovery. Enable the unit after successful acceptance. Enable the MQTT agent separately after verifying broker connectivity, configuration and command ACLs. Start with remote reboot disabled.
 
+## Physical Power button
+
+On the supported ACPI tablet, the optional Power-button service toggles the kiosk display on a short press. The kiosk and network stay active. Install the service and enable it for the kiosk account while the kiosk is running.
+
+```sh
+sudo ./scripts/install/power-button.sh
+power_unit=$(systemd-escape --template=max-homeos-power-button@.service "$kiosk_user")
+sudo systemctl enable --now "$power_unit"
+```
+
+Press Power twice to check that the display turns off and back on. Inspect the transitions with `sudo journalctl -u "$power_unit"`. To restore Debian's Power-button action, run `sudo systemctl disable --now "$power_unit"`.
+
 ## Rollback
 
 Stop and disable the exact kiosk and agent instances to restore text-console operation. Keep the private configuration and profile. Restore any previous unit files and installed application directory from the backup, reload systemd and restart only the restored units necessary for the device. Review package removal with an APT simulation before removing anything. The installers do not change SSH, Wi-Fi, hostnames, Avahi or the broker.

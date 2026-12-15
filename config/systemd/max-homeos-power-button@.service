@@ -1,0 +1,16 @@
+[Unit]
+Description=MAX HomeOS Power button display toggle for %I
+Requires=systemd-logind.service
+After=systemd-logind.service
+PartOf=systemd-logind.service
+
+[Service]
+ExecStart=/usr/bin/systemd-inhibit --what=handle-power-key --mode=block --who=MAX-HomeOS --why=Display-toggle /usr/bin/python3 @MAX_HOMEOS_LIBDIR@/scripts/kiosk/power-button.py %I
+Restart=on-failure
+RestartSec=3s
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=read-only
+
+[Install]
+WantedBy=multi-user.target

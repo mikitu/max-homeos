@@ -35,7 +35,11 @@ def main():
         if len(sys.argv) != 2 or os.geteuid() != 0:
             raise ValueError("rendering a system unit requires root and exactly one unit template")
         template = Path(sys.argv[1])
-        if template.name not in ("max-homeos-agent@.service", "max-homeos-kiosk-autostart@.service"):
+        if template.name not in (
+            "max-homeos-agent@.service",
+            "max-homeos-kiosk-autostart@.service",
+            "max-homeos-power-button@.service",
+        ):
             raise ValueError("unknown MAX HomeOS system unit")
         unit = template.read_text().replace("@MAX_HOMEOS_LIBDIR@", str(target))
         destination = Path("/etc/systemd/system") / template.name
